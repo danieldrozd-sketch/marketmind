@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketMind — Competitor Intelligence</title>
+    <style>
+        :root {
+            --bg-dark: #0a192f;
+            --bg-light: #f8fafc;
+            --text-main: #0a192f;
+            --text-secondary: #64748b;
+            --accent: #0f172a;
+            --border: #e2e8f0;
+            --white: #ffffff;
+            --navy-light: #112240;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--bg-dark);
+            color: var(--white);
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: #8892b0;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        .search-container {
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+        }
+
+        .search-container label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            background-color: var(--white);
+            transition: all 0.2s;
+            outline: none;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .search-input:focus {
+            border-color: var(--bg-dark);
+            box-shadow: 0 0 0 3px rgba(10, 25, 47, 0.1);
+        }
+
+        .table-wrapper {
+            background-color: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background-color: #f1f5f9;
+        }
+
+        th {
+            padding: 1rem 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 1rem 1.5rem;
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .company-name {
+            font-weight: 700;
+            color: var(--bg-dark);
+        }
+
+        .funding-badge {
+            display: inline-block;
+            background-color: #ecfdf5;
+            color: #065f46;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+
+        .description-cell {
+            color: var(--text-secondary);
+            max-width: 300px;
+        }
+
+        footer {
+            background-color: var(--white);
+            border-top: 1px solid var(--border);
+            padding: 2rem 1rem;
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .table-wrapper {
+                overflow-x: auto;
+            }
+            
+            header h1 {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>MarketMind</h1>
+        <p>Know your competition, own your market</p>
+    </header>
+
+    <main>
+        <div class="search-container">
+            <label for="searchInput">Filter Competitors</label>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search by name, product, or description...">
+        </div>
+
+        <div class="table-wrapper">
+            <table id="competitorTable">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Founded</th>
+                        <th>Funding ($M)</th>
+                        <th>Employees</th>
+                        <th>Key Product</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data rows injected by JS -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MarketMind Intelligence Systems. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const competitors = [
+            { 
+                name: "NexusAI", 
+                year: 2021, 
+                funding: 85, 
+                employees: 150, 
+                product: "Neural Pipeline", 
+                description: "Automated data orchestration for large language models." 
+            },
+            { 
+                name: "CloudScale", 
+                year: 2018, 
+                funding: 45, 
+                employees: 120, 
+                product: "Serverless Guard", 
+                description: "Security and compliance layer for hybrid cloud infrastructures." 
+            },
+            { 
+                name: "DataPulse", 
+                year: 2019, 
+                funding: 120, 
+                employees: 310, 
+                product: "StreamView", 
+                description: "Real-time analytics engine for high-velocity IoT data." 
+            },
+            { 
+                name: "SecureFlow", 
+                year: 2022, 
+                funding: 12, 
+                employees: 45, 
+                product: "ZeroTrust VPN", 
+                description: "Next-generation perimeter defense for remote teams." 
+            },
+            { 
+                name: "Infrasync", 
+                year: 2020, 
+                funding: 38, 
+                employees: 85, 
+                product: "AutoDeploy", 
+                description: "No-code CI/CD platform for rapid microservices deployment." 
+            }
+        ];
+
+        const tableBody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            
+            if (data.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">No results found</td></tr>';
+                return;
+            }
+
+            data.forEach(comp => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="company-name">${comp.name}</td>
+                    <td>${comp.year}</td>
+                    <td><span class="funding-badge">$${comp.funding}M</span></td>
+                    <td>${comp.employees}</td>
+                    <td>${comp.product}</td>
+                    <td class="description-cell">${comp.description}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = competitors.filter(comp => 
+                comp.name.toLowerCase().includes(searchTerm) ||
+                comp.product.toLowerCase().includes(searchTerm) ||
+                comp.description.toLowerCase().includes(searchTerm)
+            );
+            renderTable(filtered);
+        });
+
+        // Initial render
+        renderTable(competitors);
+    </script>
+</body>
+</html>
